@@ -27,6 +27,7 @@
     },
     {
       // Components are replaced in the time zone of the date, not converted to UTC.
+      // The hour is replaced (not shifted), so the time moves backwards within the same day.
       "arguments": {
         "date": "2021-03-31T23:00:00+02:00",
         "component": "hour",
@@ -84,8 +85,9 @@
       }
     },
     {
+      // Overflows are clipped to the lower bound.
       "arguments": {
-        "date": "2023-01-01T10:00:00Z",
+        "date": "2023-01-01T10:30:00Z",
         "component": "minute",
         "value": -5
       },
@@ -146,7 +148,7 @@
       },
       "returns": {
         "type": "datetime",
-        "value": "2023-01-01T00:00:00.5Z"
+        "value": "2023-01-01T00:00:00.500Z"
       }
     },
     {
