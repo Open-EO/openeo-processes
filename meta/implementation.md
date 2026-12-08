@@ -189,8 +189,11 @@ e.g. the hour of `2023-01-01T17:22:45+02:00` is `17`. Not all libraries do this 
 - Java: `OffsetDateTime.parse` keeps the time zone offset.
 - JavaScript: Use `moment.parseZone`, as `moment()` converts to the local time zone of the machine.
 - Python: `datetime.fromisoformat` and dateutil's `isoparse` keep the time zone offset.
+  Note that `datetime.fromisoformat` only supports the `Z` suffix for UTC since Python 3.11, use `isoparse` for older versions.
 - R: lubridate (e.g. `ymd_hms`) converts the date to UTC and doesn't keep the offset, so the offset needs to be stored separately and
-  applied (e.g. with `force_tz`/`with_tz` or by shifting the time) before getting or replacing components and when formatting the result.
+  applied before getting or replacing components and when formatting the result.
+  For offsets in full hours, this can be done with `with_tz` and the `Etc/GMT` time zones, whose sign is inverted
+  (e.g. `with_tz(x, "Etc/GMT-2")` for `+02:00`). Other offsets (e.g. `+05:30`) require shifting the time by the offset instead.
 
 For `date_get_component`, make sure to use the functions that follow ISO 8601 as the defaults differ between the libraries:
 
