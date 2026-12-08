@@ -106,8 +106,8 @@ options that can be passed to the corresponsing `methods`:
 - `athmospheric_correction`: `options`
 - `cloud_detection`: `options`
 
-By default, the parameters don't allow any value except an empty object.
-Back-ends have to either remove the parameter or define schema to give user 
+By default, the parameters don't allow any value except an empty opject.
+Back-ends have to either remove the parameter or define schema to give user
 details about the supported parameters per supported method.
 
 For example, if you support the methods `iCor` and `FORCE` in `atmospheric_correction`,
@@ -179,6 +179,40 @@ To make `date_shift` easier to implement, we have found some libraries that foll
 - JavaScript: [Moment.js](https://momentjs.com/)
 - Python: [dateutil](https://dateutil.readthedocs.io/en/stable/index.html)
 - R: [lubridate](https://lubridate.tidyverse.org/) ([Cheatsheet](https://rawgit.com/rstudio/cheatsheets/master/lubridate.pdf))
+
+### Getting and replacing date components
+
+The processes `date_get_component` and `date_replace_component` can be implemented with the same libraries.
+The processes require that the components are retrieved and replaced in the time zone of the given date (i.e. without converting it to UTC),
+e.g. the hour of `2023-01-01T17:22:45+02:00` is `17`. Not all libraries do this by default:
+
+- Java: `OffsetDateTime.parse` keeps the time zone offset.
+- JavaScript: Use `moment.parseZone`, as `moment()` converts to the local time zone of the machine.
+- Python: `datetime.fromisoformat` and dateutil's `isoparse` keep the time zone offset.
+- R: lubridate (e.g. `ymd_hms`) converts the date to UTC and doesn't keep the offset, so the offset needs to be stored separately and
+  applied (e.g. with `force_tz`/`with_tz` or by shifting the time) before getting or replacing components and when formatting the result.
+
+For `date_get_component`, make sure to use the functions that follow ISO 8601 as the defaults differ between the libraries:
+
+| Component | Java (java.time) | JavaScript (Moment.js) | Python (datetime) | R (lubridate) |
+| --- | --- | --- | --- | --- |
+| `day-of-week` | `getDayOfWeek().getValue()` | `isoWeekday()` | `isoweekday()` | `wday(x, week_start = 1)` |
+| `day-of-year` | `getDayOfYear()` | `dayOfYear()` | `timetuple().tm_yday` | `yday(x)` |
+| `week` | `get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)` | `isoWeek()` | `isocalendar()[1]` | `isoweek(x)` |
+| `month` | `getMonthValue()` | `month() + 1` | `month` | `month(x)` |
+
+For example, Moment.js `day()` and lubridate `wday(x)` return Sunday as the first day of the week
+and Moment.js `month()` is zero-based.
+
+For `date_replace_component`, none of the libraries clip values that are out of range (overflows) as required by the process:
+java.time (`with...`) and Python (`replace`) throw an error, while Moment.js (`set`) and lubridate (`update`) roll over into the next or previous unit
+(e.g. setting the day of `2023-02-01` to `31` results in `2023-03-03`).
+Implementations need to clip the value to the bounds of the component before passing it to the library.
+The day needs to be clipped after the year and month are known, i.e. to the last day of the resulting month.
+This also covers the cases where replacing the year or month results in an invalid date (e.g. `2020-02-29` with the year set to `2023`),
+which java.time (`withMonth`, `withYear`) and Python dateutil (`relativedelta`) already round down to the last valid day of the month.
+
+Note that Python's `datetime` can't represent the year `0` (the minimum is `1`), which is the lower bound for the `year` component in `date_replace_component`.
 
 ## `inspect` process
 
