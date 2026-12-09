@@ -55,57 +55,49 @@
       "returns": "2018-05-01"
     },
     {
-      // Overflows are clipped to the lower bound.
+      // The day must be at least 1.
       "arguments": {
         "date": "2023-01-30",
         "component": "day",
         "value": -40
       },
-      "returns": "2023-01-01"
+      "throws": "InvalidComponentValue"
     },
     {
-      // Overflows are clipped to the last day of the month.
+      // February 2023 has no 31st day.
       "arguments": {
         "date": "2023-02-10",
         "component": "day",
         "value": 31
       },
-      "returns": "2023-02-28"
+      "throws": "InvalidComponentValue"
     },
     {
-      // Overflows are clipped to the upper bound.
+      // The hour must be at most 23.
       "arguments": {
         "date": "2023-01-01T10:00:00Z",
         "component": "hour",
         "value": 27
       },
-      "returns": {
-        "type": "datetime",
-        "value": "2023-01-01T23:00:00Z"
-      }
+      "throws": "InvalidComponentValue"
     },
     {
-      // Overflows are clipped to the lower bound.
+      // The minute must be at least 0.
       "arguments": {
         "date": "2023-01-01T10:30:00Z",
         "component": "minute",
         "value": -5
       },
-      "returns": {
-        "type": "datetime",
-        "value": "2023-01-01T10:00:00Z"
-      }
+      "throws": "InvalidComponentValue"
     },
     {
+      // The month must be at most 12.
       "arguments": {
         "date": "2023-01-01T10:00:00Z",
         "component": "month",
         "value": 13
       },
-      "returns": {
-        "type": "datetime",
-        "value": "2023-12-01T10:00:00Z"
-      }
+      "throws": "InvalidComponentValue"
     },
     {
       // Invalid dates are rounded down to the last valid day of the month.
@@ -162,6 +154,33 @@
         "type": "datetime",
         "value": "2016-12-31T23:30:59Z"
       }
+    },
+    {
+      // The year must be at most 9999.
+      "arguments": {
+        "date": "2023-01-01",
+        "component": "year",
+        "value": 10000
+      },
+      "throws": "InvalidComponentValue"
+    },
+    {
+      // The millisecond must be at most 999.
+      "arguments": {
+        "date": "2023-01-01T00:00:00Z",
+        "component": "millisecond",
+        "value": 1000
+      },
+      "throws": "InvalidComponentValue"
+    },
+    {
+      // The last day of the month is valid.
+      "arguments": {
+        "date": "2024-02-10",
+        "component": "day",
+        "value": 29
+      },
+      "returns": "2024-02-29"
     }
   ]
 }

@@ -207,13 +207,17 @@ For `date_get_component`, make sure to use the functions that follow ISO 8601 as
 For example, Moment.js `day()` and lubridate `wday(x)` return Sunday as the first day of the week
 and Moment.js `month()` is zero-based.
 
-For `date_replace_component`, none of the libraries clip values that are out of range (overflows) as required by the process:
-java.time (`with...`) and Python (`replace`) throw an error, while Moment.js (`set`) and lubridate (`update`) roll over into the next or previous unit
+For `date_replace_component`, values that are out of the valid range of the component must throw an `InvalidComponentValue` exception.
+java.time (`with...`, e.g. `withDayOfMonth`) and Python (`replace`) already throw an error in these cases,
+while Moment.js (`set`) and lubridate (`update`) roll over into the next or previous unit instead
 (e.g. setting the day of `2023-02-01` to `31` results in `2023-03-03`).
-Implementations need to clip the value to the bounds of the component before passing it to the library.
-The day needs to be clipped after the year and month are known, i.e. to the last day of the resulting month.
-This also covers the cases where replacing the year or month results in an invalid date (e.g. `2020-02-29` with the year set to `2023`),
-which java.time (`withMonth`, `withYear`) and Python dateutil (`relativedelta`) already round down to the last valid day of the month.
+For the latter, implementations need to check the value against the range of the component before passing it to the library.
+For the `day`, the range depends on the month and year of the given date.
+
+If replacing the year or month results in an invalid date (e.g. `2020-02-29` with the year set to `2023`), the day must be rounded down
+to the last valid day of the month instead of throwing an exception.
+java.time (`withMonth`, `withYear`), Moment.js (`set`) and Python dateutil (`relativedelta`) already do this,
+while Python's `replace` throws an error and lubridate (`update`) rolls over into the next month.
 
 Note that Python's `datetime` can't represent the year `0` (the minimum is `1`), which is the lower bound for the `year` component in `date_replace_component`.
 

@@ -1,7 +1,7 @@
 {
     "id": "date_replace_component",
     "summary": "Replaces a part/component of a date",
-    "description": "Replaces a specified component of a given date (and optionally time), such as the year, the month or the day, with a new value. All other components stay unchanged, except for the cases described below.\n\nSome specifics about dates and times need to be taken into account:\n\n* This process doesn't have any effect on the time zone. The components are replaced as given in the time zone of the date, i.e. the date is not converted to UTC before.\n* It doesn't take daylight saving time (DST) into account as only dates and times in UTC (with potential numerical time zone modifier) are supported.\n* Values that are out of the valid range of the component (overflows) are clipped to their respective bounds (see parameter `component` for details). For example, setting the hour to `27` results in the hour `23` and setting the day to `-40` results in the first day of the month.\n* If a replacement results in an invalid date, the day is rounded down to the last valid day of the month. For example, setting the month of `2023-01-31` to `2` results in `2023-02-28`, and setting the year of `2020-02-29` to `2023` results in `2023-02-28`.\n* Leap seconds can be passed to the process, but will never be returned: a second `60` is rounded down to `59`.",
+    "description": "Replaces a specified component of a given date (and optionally time), such as the year, the month or the day, with a new value. All other components stay unchanged, except for the cases described below.\n\nSome specifics about dates and times need to be taken into account:\n\n* This process doesn't have any effect on the time zone. The components are replaced as given in the time zone of the date, i.e. the date is not converted to UTC before.\n* It doesn't take daylight saving time (DST) into account as only dates and times in UTC (with potential numerical time zone modifier) are supported.\n* Values that are out of the valid range of the component (see parameter `component` for details) are not accepted and the process throws an `InvalidComponentValue` exception. For example, setting the hour to `27`, the month to `13` or the day of `2023-02-01` to `31` throws an exception.\n* If replacing the `year` or `month` results in an invalid date, the day is rounded down to the last valid day of the month. For example, setting the month of `2023-01-31` to `2` results in `2023-02-28`, and setting the year of `2020-02-29` to `2023` results in `2023-02-28`.\n* Leap seconds can be passed to the process, but will never be returned: a second `60` is rounded down to `59`.",
     "categories": [
         "date & time"
     ],
@@ -25,7 +25,7 @@
         },
         {
             "name": "component",
-            "description": "The component to replace. The following components are available, values outside of the given ranges are clipped to the nearest bound:\n\n- `millisecond`: Milliseconds, from `0` to `999`.\n- `second`: Seconds, from `0` to `59`.\n- `minute`: Minutes, from `0` to `59`.\n- `hour`: Hours, from `0` to `23`.\n- `day`: Day of the month, from `1` to the last day of the month (`28`, `29`, `30` or `31`).\n- `month`: Month of the year, from `1` (January) to `12` (December).\n- `year`: Year, from `0` to `9999`.\n\nReplacements with the component `year`, `month` or `day` do never change the time, except that a leap second is rounded down (see above).",
+            "description": "The component to replace. The following components are available, values outside of the given ranges throw an `InvalidComponentValue` exception:\n\n- `millisecond`: Milliseconds, from `0` to `999`.\n- `second`: Seconds, from `0` to `59`.\n- `minute`: Minutes, from `0` to `59`.\n- `hour`: Hours, from `0` to `23`.\n- `day`: Day of the month, from `1` to the last day of the month of the given date (`28`, `29`, `30` or `31`).\n- `month`: Month of the year, from `1` (January) to `12` (December).\n- `year`: Year, from `0` to `9999`.\n\nReplacements with the component `year`, `month` or `day` do never change the time, except that a leap second is rounded down (see above).",
             "schema": {
                 "type": "string",
                 "enum": [
@@ -62,6 +62,11 @@
             }
         ]
     },
+    "exceptions": {
+        "InvalidComponentValue": {
+            "message": "The value is out of the valid range for the given component of the date."
+        }
+    },
     "examples": [
         {
             "arguments": {
@@ -94,15 +99,6 @@
                 "value": 5
             },
             "returns": "2018-05-01"
-        },
-        {
-            "description": "A date overflow is clipped to the respective bound of the date component.",
-            "arguments": {
-                "date": "2023-01-30",
-                "component": "day",
-                "value": -40
-            },
-            "returns": "2023-01-01"
         },
         {
             "description": "An invalid date is rounded down to the last valid day of the month.",
