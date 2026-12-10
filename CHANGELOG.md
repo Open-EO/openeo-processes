@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- New processes in proposal state:
+    - `date_get_component` [#254](https://github.com/Open-EO/openeo-processes/issues/254)
+    - `date_replace_component` [#254](https://github.com/Open-EO/openeo-processes/issues/254)
+- Implementation guide: Added library support for `date_get_component` and `date_replace_component`
+
 ### Changed
 
 - `array_apply`, `array_filter`: Clarified that the labels of labeled arrays are preserved

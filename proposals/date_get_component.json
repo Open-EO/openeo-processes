@@ -1,0 +1,107 @@
+{
+    "id": "date_get_component",
+    "summary": "Gets a part/component of a date",
+    "description": "Retrieves a specified component of a given date (and optionally time), such as the year, the month or the day, as an integer.\n\nSome specifics about dates and times need to be taken into account:\n\n* The components are retrieved as given in the time zone of the date, i.e. the date is not converted to UTC before. For example, the hour of `2023-01-01T17:22:45+02:00` is `17`.\n* It doesn't take daylight saving time (DST) into account as only dates and times in UTC (with potential numerical time zone modifier) are supported.\n* If the given date doesn't include the time, the process assumes that the time component is `00:00:00` (i.e. midnight). The millisecond part of the time is optional and defaults to `0` if not given.",
+    "categories": [
+        "date & time"
+    ],
+    "experimental": true,
+    "parameters": [
+        {
+            "name": "date",
+            "description": "The date (and optionally time) to get a component of.",
+            "schema": [
+                {
+                    "type": "string",
+                    "format": "date-time",
+                    "subtype": "date-time"
+                },
+                {
+                    "type": "string",
+                    "format": "date",
+                    "subtype": "date"
+                }
+            ]
+        },
+        {
+            "name": "component",
+            "description": "The component to retrieve. The following components are available, all values are integers:\n\n- `millisecond`: Milliseconds, from `0` to `999`.\n- `second`: Seconds, from `0` to `59`, or `60` for a leap second.\n- `minute`: Minutes, from `0` to `59`.\n- `hour`: Hours, from `0` to `23`.\n- `day`: Day of the month, from `1` to `31`.\n- `day-of-week`: Day of the week according to ISO 8601, from `1` (Monday) to `7` (Sunday).\n- `day-of-year`: Day of the year, from `1` (January 1st) to `366` (December 31st in leap years).\n- `week`: Week of the year according to ISO 8601, from `1` to `53`. Weeks start on Monday and the first week of a year is the week that contains the first Thursday of the year. Thus, the first days of January can be part of the last week of the previous year (e.g. `2023-01-01` is in week `52`) and the last days of December can be part of week `1` of the next year.\n- `month`: Month of the year, from `1` (January) to `12` (December).\n- `year`: Year, e.g. `2023`.",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "millisecond",
+                    "second",
+                    "minute",
+                    "hour",
+                    "day",
+                    "day-of-week",
+                    "day-of-year",
+                    "week",
+                    "month",
+                    "year"
+                ]
+            }
+        }
+    ],
+    "returns": {
+        "description": "The value of the requested component of the date.",
+        "schema": {
+            "type": "integer"
+        }
+    },
+    "examples": [
+        {
+            "arguments": {
+                "date": "2023-02-01T17:22:45Z",
+                "component": "month"
+            },
+            "returns": 2
+        },
+        {
+            "description": "The date is not converted to UTC (which would be `2023-03-30T22:00:00Z`).",
+            "arguments": {
+                "date": "2023-03-31T00:00:00+02:00",
+                "component": "day"
+            },
+            "returns": 31
+        },
+        {
+            "arguments": {
+                "date": "2023-01-01",
+                "component": "year"
+            },
+            "returns": 2023
+        },
+        {
+            "description": "January 1st, 2023 is a Sunday.",
+            "arguments": {
+                "date": "2023-01-01",
+                "component": "day-of-week"
+            },
+            "returns": 7
+        },
+        {
+            "description": "January 1st, 2023 is part of the last ISO week of 2022.",
+            "arguments": {
+                "date": "2023-01-01",
+                "component": "week"
+            },
+            "returns": 52
+        },
+        {
+            "description": "Time components of dates without a time are `0`.",
+            "arguments": {
+                "date": "2023-01-01",
+                "component": "hour"
+            },
+            "returns": 0
+        }
+    ],
+    "links": [
+        {
+            "href": "https://www.iso.org/iso-8601-date-and-time-format.html",
+            "rel": "about",
+            "title": "ISO 8601 date and time format"
+        }
+    ]
+}

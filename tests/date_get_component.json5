@@ -1,0 +1,136 @@
+{
+  "id": "date_get_component",
+  "level": "L2-Date",
+  "experimental": true,
+  "tests": [
+    {
+      "arguments": {
+        "date": "2023-02-01T17:22:45Z",
+        "component": "month"
+      },
+      "returns": 2
+    },
+    {
+      // The date is not converted to UTC (which would be 2023-03-30T22:00:00Z).
+      "arguments": {
+        "date": "2023-03-31T00:00:00+02:00",
+        "component": "day"
+      },
+      "returns": 31
+    },
+    {
+      // Components are retrieved in the time zone of the date, not converted to UTC.
+      "arguments": {
+        "date": "2023-01-01T17:22:45+02:00",
+        "component": "hour"
+      },
+      "returns": 17
+    },
+    {
+      "arguments": {
+        "date": "2023-01-01T17:22:45.123Z",
+        "component": "millisecond"
+      },
+      "returns": 123
+    },
+    {
+      // The millisecond part defaults to 0.
+      "arguments": {
+        "date": "2023-01-01T17:22:45Z",
+        "component": "millisecond"
+      },
+      "returns": 0
+    },
+    {
+      "arguments": {
+        "date": "2023-01-01T17:22:45Z",
+        "component": "second"
+      },
+      "returns": 45
+    },
+    {
+      "arguments": {
+        "date": "2023-01-01T17:22:45Z",
+        "component": "minute"
+      },
+      "returns": 22
+    },
+    {
+      // Time components of dates without a time are 0.
+      "arguments": {
+        "date": "2023-01-01",
+        "component": "hour"
+      },
+      "returns": 0
+    },
+    {
+      "arguments": {
+        "date": "2023-01-01",
+        "component": "year"
+      },
+      "returns": 2023
+    },
+    {
+      // January 1st, 2023 is a Sunday (ISO 8601: Monday = 1, Sunday = 7).
+      "arguments": {
+        "date": "2023-01-01",
+        "component": "day-of-week"
+      },
+      "returns": 7
+    },
+    {
+      // January 2nd, 2023 is a Monday.
+      "arguments": {
+        "date": "2023-01-02",
+        "component": "day-of-week"
+      },
+      "returns": 1
+    },
+    {
+      "arguments": {
+        "date": "2023-01-01",
+        "component": "day-of-year"
+      },
+      "returns": 1
+    },
+    {
+      // Leap year.
+      "arguments": {
+        "date": "2020-12-31",
+        "component": "day-of-year"
+      },
+      "returns": 366
+    },
+    {
+      // January 1st, 2023 is part of the last ISO week of 2022.
+      "arguments": {
+        "date": "2023-01-01",
+        "component": "week"
+      },
+      "returns": 52
+    },
+    {
+      // January 1st, 2021 is part of ISO week 53 of 2020.
+      "arguments": {
+        "date": "2021-01-01",
+        "component": "week"
+      },
+      "returns": 53
+    },
+    {
+      // December 30th, 2024 is part of ISO week 1 of 2025.
+      "arguments": {
+        "date": "2024-12-30",
+        "component": "week"
+      },
+      "returns": 1
+    },
+    {
+      "arguments": {
+        "date": "2023-06-15",
+        "component": "week"
+      },
+      "returns": 24
+    }
+  ]
+}
